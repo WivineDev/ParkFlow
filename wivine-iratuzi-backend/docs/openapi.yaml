@@ -1,0 +1,168 @@
+openapi: 3.0.3
+info:
+  title: ParkFlow API
+  version: 1.0.0
+  description: Parking operations API. Mobile Money is simulated; no real payment is made.
+servers:
+  - url: http://localhost:4000/api
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      security: []
+      summary: Check API and database health
+      responses:
+        '200':
+          description: Healthy
+  /auth/login:
+    post:
+      security: []
+      summary: Sign in and receive a bearer token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        '200': { description: Authenticated user and token }
+        '401': { description: Invalid credentials }
+  /auth/me:
+    get:
+      summary: Return the current authenticated user
+      responses:
+        '200': { description: User profile }
+  /users:
+    get:
+      summary: List facility staff, including deactivated accounts (Owner or Manager)
+      responses:
+        '200': { description: Staff accounts }
+    post:
+      summary: Create a staff account (Owner or Manager)
+      responses:
+        '201': { description: Created staff account }
+  /users/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string }
+    put:
+      summary: Replace editable staff account fields
+      responses:
+        '200': { description: Updated staff account }
+    patch:
+      summary: Partially update staff account, password or active status
+      responses:
+        '200': { description: Updated staff account }
+    delete:
+      summary: Deactivate a staff account while retaining audit history
+      responses:
+        '200': { description: Deactivated staff account }
+  /facilities:
+    get:
+      summary: List facilities visible to the current user
+      responses:
+        '200': { description: Facilities }
+  /slots:
+    get:
+      summary: List facility slots, status and current vehicle
+      parameters:
+        - in: query
+          name: facilityId
+          schema: { type: string }
+      responses:
+        '200': { description: Parking slots }
+  /sessions:
+    get:
+      summary: Search sessions by status, date range and text
+      parameters:
+        - in: query
+          name: status
+          schema: { type: string, enum: [ACTIVE, COMPLETED] }
+        - in: query
+          name: search
+          schema: { type: string }
+        - in: query
+          name: from
+          schema: { type: string, format: date-time }
+        - in: query
+          name: to
+          schema: { type: string, format: date-time }
+      responses:
+        '200': { description: Matching sessions }
+    post:
+      summary: Register vehicle entry and occupy an available slot
+      responses:
+        '201': { description: Created session and ticket }
+        '409': { description: Vehicle already active or slot unavailable }
+  /sessions/{id}/checkout:
+    post:
+      summary: Simulate payment, complete session and release its slot atomically
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [method]
+              properties:
+                method: { type: string, enum: [CASH, MOBILE_MONEY] }
+      responses:
+        '200': { description: Completed session, payment and receipt }
+        '409': { description: Session already completed }
+  /dashboard:
+    get:
+      summary: Facility occupancy, active sessions and revenue metrics
+      responses:
+        '200': { description: Dashboard summary }
+  /reports:
+    get:
+      summary: Sessions and successful payment totals for a date range
+      responses:
+        '200': { description: Report data }
+  /payments:
+    get:
+      summary: List facility payments and receipt references
+      responses:
+        '200': { description: Payments }
+  /audit-logs:
+    get:
+      summary: List audited user operations
+      responses:
+        '200': { description: Audit log entries }
+  /reservations:
+    get:
+      summary: List active reservations
+      responses:
+        '200': { description: Reservations }
+    post:
+      summary: Reserve an available slot
+      responses:
+        '201': { description: Created reservation }
+  /reservations/{id}:
+    delete:
+      summary: Cancel an active reservation
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Cancelled reservation }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
