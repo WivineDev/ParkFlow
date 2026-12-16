@@ -41,12 +41,18 @@ The repository is a monorepo; deploy its three services separately:
    DB_PORT=${{MySQL.MYSQLPORT}}
    DB_USER=${{MySQL.MYSQLUSER}}
    DB_PASSWORD=${{MySQL.MYSQLPASSWORD}}
-   DB_NAME=${{MySQL.MYSQLDATABASE}}
+   DB_NAME=parkflow
+   DB_ALLOW_PUBLIC_KEY_RETRIEVAL=true
    FRONTEND_ORIGIN=https://${{Frontend.RAILWAY_PUBLIC_DOMAIN}}
    JWT_SECRET=<generate a unique random value of at least 32 bytes>
    NODE_ENV=production
    SEED_DEMO_DATA=true
    ```
+
+   The Railway setting above is for the private MySQL connection when the
+   server uses `caching_sha2_password` without TLS. It permits RSA public-key
+   retrieval over that trusted internal network; leave it disabled for other
+   database connections unless their network is trusted.
 
 6. In `Frontend` variables, set
    `VITE_API_URL=https://${{Backend.RAILWAY_PUBLIC_DOMAIN}}/api`.
