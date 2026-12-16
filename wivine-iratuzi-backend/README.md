@@ -23,6 +23,43 @@ sample records automatically; then start the server:
 npm start
 ```
 
+## Deploy to Railway
+
+The repository is a monorepo; deploy its three services separately:
+
+1. Create a Railway project and add a MySQL service.
+2. Add a GitHub service for this repository named `Backend`, with root
+   directory `/wivine-iratuzi-backend`, build command `npm ci`, and start
+   command `npm start`.
+3. Add a second GitHub service named `Frontend`, with root directory
+   `/frontend`, build command `npm run build`, and start command `npm start`.
+4. Generate a public domain for both the backend and frontend.
+5. In `Backend` variables, set:
+
+   ```text
+   DB_HOST=${{MySQL.MYSQLHOST}}
+   DB_PORT=${{MySQL.MYSQLPORT}}
+   DB_USER=${{MySQL.MYSQLUSER}}
+   DB_PASSWORD=${{MySQL.MYSQLPASSWORD}}
+   DB_NAME=${{MySQL.MYSQLDATABASE}}
+   FRONTEND_ORIGIN=https://${{Frontend.RAILWAY_PUBLIC_DOMAIN}}
+   JWT_SECRET=<generate a unique random value of at least 32 bytes>
+   NODE_ENV=production
+   SEED_DEMO_DATA=true
+   ```
+
+6. In `Frontend` variables, set
+   `VITE_API_URL=https://${{Backend.RAILWAY_PUBLIC_DOMAIN}}/api`.
+   Vite embeds this value during the frontend build, so redeploy `Frontend`
+   after changing it.
+7. Deploy the services and verify
+   `https://<backend-domain>/api/health`, then open the frontend domain.
+
+Keep all database passwords and the JWT secret in Railway variables only. The
+seeded accounts are demo credentials; use fake data only and disable/remove
+them before using real customer information. Railway may charge for running
+services; check its current plan and usage before deploying.
+
 The API listens on `http://localhost:4000`; `GET /api/health` checks both the
 server and database. Set `PORT`, `DB_NAME`, `DB_CONNECTION_LIMIT`,
 `FRONTEND_ORIGIN`, `JWT_EXPIRES_IN` and `SEED_DEMO_DATA` in `.env` to configure

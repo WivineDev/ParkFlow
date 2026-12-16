@@ -8,4 +8,10 @@ export default defineConfig({
       '/api': 'http://localhost:4000',
     },
   },
+  preview: {
+    host: '0.0.0.0',
+    port: Number(process.env.PORT) || 4173,
+    strictPort: true,
+    allowedHosts: ['localhost', '127.0.0.1', process.env.RAILWAY_PUBLIC_DOMAIN].filter(Boolean),
+  },
 });

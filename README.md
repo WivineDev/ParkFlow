@@ -32,3 +32,6 @@ Requirements: Node.js 22 or newer, npm and MySQL.
 
 Payments in this project are simulated only. No real payment provider or
 credentials are used.
+
+See the [Railway deployment guide](./wivine-iratuzi-backend/README.md#deploy-to-railway)
+for the frontend, API and MySQL service configuration.
